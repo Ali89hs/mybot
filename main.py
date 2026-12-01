@@ -3,8 +3,11 @@ import telebot
 from telebot.types import ReplyKeyboardMarkup, KeyboardButton
 from flask import Flask, request
 
+# خواندن توکن از تنظیمات سرور Render
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
-bot = telebot.TeleBot(BOT_TOKEN)
+
+# ساخت ربات (threaded=False برای سرورهای رایگان توصیه می‌شه)
+bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
 app = Flask(name)
 
 def main_menu():
@@ -30,6 +33,7 @@ def handle_buttons(message):
     else:
         bot.reply_to(message, "لطفاً از دکمه‌ها استفاده کنید.", reply_markup=main_menu())
 
+# دریافت پیام‌ها از تلگرام
 @app.route(f"/{BOT_TOKEN}", methods=['POST'])
 def receive_update():
     json_string = request.get_data().decode('utf-8')
@@ -37,11 +41,16 @@ def receive_update():
     bot.process_new_updates([update])
     return "OK", 200
 
+# تنظیم خودکار Webhook روی سرور Render
 @app.route("/")
 def webhook():
     bot.remove_webhook()
-    bot.set_webhook(url=f"https://{os.environ.get('KOYEB_PUBLIC_DOMAIN')}/{BOT_TOKEN}")
-    return "Bot is running!", 200
+    # Render به صورت خودکار این متغیر رو ایجاد می‌کنه
+    render_url = os.environ.get('RENDER_EXTERNAL_URL')
+    if render_url:
+        bot.set_webhook(url=f"{render_url}/{BOT_TOKEN}")
+        return "Bot is running and webhook is set!", 200
+    return "Missing RENDER_EXTERNAL_URL", 500
 
 if name == "main":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
