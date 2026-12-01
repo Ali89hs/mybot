@@ -6,7 +6,7 @@ from flask import Flask, request
 BOT_TOKEN = os.environ.get("BOT_TOKEN") or "9235297671:AAFNvpLds5RgodV_gKEbzj2q4BrxIPvE5tE"
 
 bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
-app = Flask(name)
+app = Flask(__name__)
 
 def main_menu():
     markup = ReplyKeyboardMarkup(resize_keyboard=True)
